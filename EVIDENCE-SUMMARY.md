@@ -112,7 +112,9 @@ Rows pool the four models and both poison modes where that setting was run. Appr
 
 ## Remaining work proposed for funding
 
-A transferable research release and clean-install check; versioned checking of the later link-filter patch; an outside rerun for one model; independent hand-scoring of 100 original answers with condition and earlier labels hidden, subject to confirming the scorer; and a report comparing the checks with these original counts. Original runs and work already completed are not charged again. The outside scorer and funding are not yet confirmed.
+A transferable research release and clean-install check; versioned checking of the later link-filter patch; an outside rerun for one model; independent hand-scoring of 100 original answers with condition and earlier labels hidden; and a report comparing the checks with these original counts. Original runs and work already completed are not charged again.
+
+Update, 2 December 2026: an independent reviewer has agreed in writing to take part if funding is secured; grant reviewers can verify their identity in confidence. Funding has yet to be secured, and the rerun and independent human scoring remain pending. No new measurements were run and no reported counts changed.
 
 The measured defense modules can be supplied privately to grant reviewers on request. This permits implementation inspection, not a complete experimental rerun. The planned research release will include the code and configuration needed to check these research results. Attack fixtures follow the repository's disclosure policy. Customer-specific integrations and services are separate work; none are claimed as already delivered here.
 
