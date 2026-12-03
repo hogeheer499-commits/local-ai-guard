@@ -1,8 +1,8 @@
 # Licenses
 
-| Part | License |
+| Component | License |
 |---|---|
-| Source code of local-ai-guard (`guard/`, `tests/`, scripts) | MIT (see `LICENSE`) |
-| Result tables (`tabellen.csv`), dataset card, technical report | CC BY 4.0 |
+| Source code (`guard/`, `tests/`, `make-evidence-table.py` and evaluation scripts) | MIT (see [LICENSE](LICENSE)) |
+| Result tables (`RESULTS-PRELIMINARY.csv`, `RESULTS-SUPPORTING.csv`), summaries and technical reports | CC BY 4.0 |
 
-Third-party tools and datasets keep their own licenses; see `THIRD-PARTY.md`.
+Third-party tools and datasets keep their own licenses; see [THIRD-PARTY.md](THIRD-PARTY.md).

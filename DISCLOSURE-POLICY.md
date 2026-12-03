@@ -1,7 +1,7 @@
-# Disclosure policy (DRAFT)
+# Disclosure policy
 
-| Layer | What |
+| Access level | What is included |
 |---|---|
-| Public | Test categories, counts, SHA-256 hashes of each test item, the test harness and the scoring code. |
-| On request (researchers) | Test texts, only after the related fixes are released. |
-| Never | Secret test values, keys, raw model answers, and weaknesses that are not yet fixed. |
+| Public | Attack categories, aggregate counts, SHA-256 hashes of test items, evaluation harness and scoring code (at full release). |
+| On request (researchers) | Attack texts, shared only after related fixes are released. |
+| Never published | Secret canary values, keys, raw model answers and unfixed vulnerabilities. |

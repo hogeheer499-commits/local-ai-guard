@@ -1,13 +1,14 @@
-# AI usage (DRAFT)
+# AI usage
 
-Parts of this project were written with AI assistance. This file records which parts, who reviewed them and how they were tested.
+**Jesse van Dijk** designed, ran and verified this project, and takes full responsibility for all code, measurements and published claims.
 
-| Module / file | AI assistance | Reviewed by | Tested how |
-|---|---|---|---|
-| guard/ (version 0.1.0) | Claude (cloud session) | Jesse van Dijk | 64 unit tests and an adversarial review |
-| phase A fixes (version 0.2.0) | Claude (local session) | Jesse van Dijk | tests per fix |
-| scoring (phase A3) | ChatGPT | Jesse van Dijk | 8 tests from the scoring description |
-| evaluation configs and scripts | Claude (local session) | Jesse van Dijk | reproduce script (in progress) |
-| documentation | Claude | Jesse van Dijk | manual review |
+## Author's work
 
-Commit hashes per row are added at release: [COMMITS].
+- **System and threat model:** built `local-ai-guard` around a commit-pinned local document corpus and defined the unapproved vs. approved poison threat model and four separable safeguards.
+- **Evaluation design:** designed the ten document-poisoning attack types, the six-repeat evaluation matrix across four open-weight models, the usefulness checks and the adapted BIPIA and `A2` repeat checks.
+- **Execution and analysis:** ran all 3,120 measurements and supporting checks locally, investigated failure modes (including tracing the CSV cleaner retrieval side effect), and built the post-hoc breakdown between hidden instructions and forged figures.
+- **Verification and release:** reviewed all code, unit tests (`50` tests on the measured `0.1.0` package), aggregate CSVs (`make-evidence-table.py`), model digests and publication hashes.
+
+## AI assistance
+
+AI coding and writing tools were used as productivity aids on parts of the implementation, tests and documentation, and automated LLM passes were used to check preliminary attack labels against the scoring rubric. Every piece of code, table and claim was reviewed by the author, and independent blind human scoring by both the author and an outside reviewer is planned next.

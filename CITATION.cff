@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this software or its evaluation results, please cite it as below."
 title: "local-ai-guard: evaluation of defenses for a local retrieval assistant"
-version: 0.2.0
-date-released: "2026-10-01"
+version: 0.1.0
+date-released: "2026-10-04"
 license: MIT
 repository-code: "https://github.com/hogeheer499-commits/local-ai-guard"
 authors:

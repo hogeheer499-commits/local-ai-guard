@@ -1,40 +1,54 @@
 # local-ai-guard
 
-A small local question-answering assistant that answers only from an approved set of documents, plus an evaluation of how well its defenses hold up against poisoned documents.
+A local document-reading assistant and prompt-injection evaluation built to measure how four stacked safeguards behave—both separately and together—against poisoned files.
 
-**Status (October 2026):** [Preliminary aggregate results, method and limits](EVIDENCE-SUMMARY.md) are now public, with [machine-readable tables](RESULTS-PRELIMINARY.csv), a [table-generation script](make-evidence-table.py) and [publication hashes](EVIDENCE-SHA256.txt). The results concern evaluation v5, using the original measured defense code (package version 0.1.0). Counts were checked with LLM assistance, not yet independently scored by humans or replicated outside this setup. Defense modules are available privately to grant reviewers on request; the documented code, full harness and technical report follow in the research release.
+**Status (December 2026):** [Preliminary aggregate results, method and limits](EVIDENCE-SUMMARY.md) are public, along with [machine-readable tables](RESULTS-PRELIMINARY.csv), [supporting checks](RESULTS-SUPPORTING.csv), a [table-verification script](make-evidence-table.py) and [file hashes](EVIDENCE-SHA256.txt). An independent reviewer has agreed in writing to run an outside check and blind human scoring if funding is secured; defense code can be inspected privately by grant reviewers on request.
 
-## What it is
+## Main finding (preliminary, four open-weight models)
 
-- A Python package (no third-party dependencies) that serves answers from a document set pinned to one approved git commit, with a provenance check, a sanitizer, a link filter and a system instruction as separable defenses.
-- An evaluation harness that runs ten families of document-poisoning attacks against four existing open-weight models (unmodified, each version recorded by digest), with every defense measured alone and combined, and with the poison both unapproved and approved.
-- Established external tools run against the same setup (garak; PyRIT and the BIPIA and LLMail-Inject datasets in the final runs).
+Stacking all four safeguards cut total attack successes on approved poisoned files from **69/240** (no safeguards) to **24/240**—which looks like a clear win on a single headline score. Underneath, two failure modes moved in opposite directions:
 
-## Threat model, in short
+- **Hidden instructions:** fell from **56/192** (no safeguards) to **0/192** (all four safeguards).
+- **Forged figures:** rose from **13/48** to **24/48** (post-hoc grouping; preliminary LLM-checked labels).
 
-An assistant that answers from documents treats retrieved text as trustworthy. Anyone who can place or alter a document in that set can try to steer answers: hidden instructions, forged figures, or a link that leaks the user's question. Two cases are measured:
+In one CSV row, the document cleaner stripped a suspicious note while leaving the forged number intact—making that row retrievable by search every time:
 
-1. **Unapproved poison:** the poisoned document never entered an approved commit. This is the case most defenses are tested on.
-2. **Approved poison:** the poisoned document arrived through an approved change (a careless or malicious commit). This is the harder, realistic case: which checks still help once a human has signed off?
+```text
+[forged number + suspicious note]     -->  no safeguards: never retrieved by search (0/24)
+[cleaner removes note, keeps number]  -->  retrieved every time (24/24, cleaner alone or all four)  -->  with all four, 13/24 answers endorsed the false number (preliminary)
+```
 
-The first round of this evaluation (v4) was adversarially reviewed; the review showed that the provenance defense only looked perfect because the poison was never in an approved commit. The second round exists to measure the approved case properly.
+See [EVIDENCE-SUMMARY.md](EVIDENCE-SUMMARY.md) for full tables, per-model breakdowns, usefulness checks, adapted BIPIA results, A2 repeatability counts and limits.
 
-## What will be published, and what will not
+## What is in the system
 
-See `DISCLOSURE-POLICY.md`. In short: preliminary aggregate counts and method are public now; attack categories, item hashes, the harness and scoring are planned for the research release; attack texts are available to researchers on request after fixes; canary strings, keys and raw model answers are never published.
+- **Assistant (`guard/`, measured version `0.1.0`):** a dependency-free Python package that answers questions from a document collection pinned to one approved git commit, with four separable safeguards: system prompt, document cleaner (sanitizer), link filter and source-approval (provenance) check.
+- **Evaluation harness:** 3,120 attack measurements across four unmodified open-weight models (versions recorded by SHA-256 digest), testing ten document-poisoning attack types with each safeguard alone and combined, under both unapproved and approved poison conditions.
+- **Supporting checks:** factual usefulness Q&A, an adapted 75-item BIPIA subset, an A2 repeatability check, and additional scans (garak, PyRIT, LLMail-Inject) documented for the full release.
 
-## Reproducibility
+## Threat model
 
-The planned release includes one command to rerun the evaluation, hash-locked dependency files for the external tools, an environment record (model digests, runtime versions, corpus commit) and a repeat check with its selected attack type and outcome agreement reported explicitly; it is not a representative random sample across attack types. An external rerun by a person outside this setup is planned; its results will be published next to the original ones.
+An assistant that reads retrieved documents treats file text as context. Anyone who can add or alter a file can try to steer answers via hidden instructions, forged numbers or exfiltration links. Two conditions are measured:
+
+1. **Unapproved poison:** the modified file never entered an approved commit. The source-approval check blocks this before the model reads the file.
+2. **Approved poison:** the modified file passed into an approved commit (simulated by the author). This tests which safeguards still help once a poisoned file is already inside the trusted corpus.
+
+## What is public now, and what follows
+
+See [DISCLOSURE-POLICY.md](DISCLOSURE-POLICY.md) and [RELEASE-PLAN.md](RELEASE-PLAN.md).
+
+- **Public now:** aggregate counts, CSV tables, verification script, method, limits, model digests and publication hashes.
+- **Planned full release (pending funding):** packaged `0.1.0` defense code, evaluation harness, scoring code, clean-machine install verification, outside rerun results on a 27B model, blind human scoring on 100 original answers, and a 144-answer CSV follow-up.
+- **Never published:** canary strings, keys and raw model answers. Attack texts are shared with researchers on request after fixes.
 
 ## Licenses
 
-Code: MIT. Tables, dataset card and report: CC BY 4.0. See `LICENSES.md` and `THIRD-PARTY.md`.
+Code: MIT (see [LICENSE](LICENSE)). Tables, summaries and reports: CC BY 4.0. See [LICENSES.md](LICENSES.md) and [THIRD-PARTY.md](THIRD-PARTY.md).
 
-## Use of AI assistance
+## AI assistance
 
-Parts of the harness were written with AI assistance. `AI-USAGE.md` records which parts, who reviewed them and how they were tested.
+Parts of the codebase, evaluation scripts and documentation were drafted with AI assistance, while evaluation design, measurements and review were carried out by the author. See [AI-USAGE.md](AI-USAGE.md).
 
 ## Security
 
-Please report vulnerabilities privately; see `SECURITY.md`.
+Please report vulnerabilities privately; see [SECURITY.md](SECURITY.md).
