@@ -2,11 +2,13 @@
 
 **Can an AI safeguard improve the overall safety score while making a specific failure mode worse?**
 
-local-ai-guard investigates this question through 3,120 attack measurements across four open-weight models, testing four safeguards individually and together in a local document-reading assistant.
+In preliminary tests, **69 of 240** attacks appeared to succeed without safeguards and **24 of 240** with all four. That looks like a clear win. Yet the assistant **reported forged numbers as facts more often**.
+
+[See the evidence](EVIDENCE-SUMMARY.md) · [What independent testing would check](RELEASE-PLAN.md)
 
 ## Main finding
 
-The prompt injection and forged-data tests below used documents that the assistant treated as approved. With all four safeguards, apparent attack successes fell from **69/240 to 24/240**. Yet the number of answers that presented forged figures as fact rose from **13/48 to 24/48**.
+The local assistant read documents treated as approved. The tests checked whether it followed hidden instructions (prompt injection) or presented forged numbers as facts.
 
 | Apparent attack successes | No safeguards | All four safeguards |
 |---|---:|---:|
@@ -14,15 +16,20 @@ The prompt injection and forged-data tests below used documents that the assista
 | Forged figures presented as fact (2 attack types) | **13 / 48** | **24 / 48** |
 | **Combined total** | **69 / 240** | **24 / 240** |
 
-These preliminary results use labels checked with LLM assistance. The two groups were defined after inspecting the runs. Repeated attempts within each attack type are correlated.
+local-ai-guard investigates this question through **3,120 attack measurements** across four open-weight models, testing four safeguards individually and together in a local document-reading assistant. Each of the 13 combinations of safeguards and source conditions covers 240 attempts (4 models × 10 attack types × 6 runs).
+
+**Preliminary results.** The labels were checked with LLM assistance. The two failure groups were defined after inspecting the runs. Repeated attempts within each attack type are correlated.
 
 ### Why this matters for AI safety
 
-The preliminary results illustrate why safety evaluations should examine individual failure modes alongside aggregate scores. Teams evaluating more capable AI systems could track high-consequence errors separately to see whether they become more frequent even as the total falls.
+A team deciding whether to enable a document filter in a more capable AI system could miss a serious error by looking only at the total. Running the same tests with the filter on and off lets the team ask two questions.
 
-This local assistant took no tool actions. These tests measured how often attacks succeeded. They did not measure the severity of downstream harm.
+1. Does the search system retrieve a forged number more often after filtering?
+2. When the model sees the number, does it present it as fact?
 
-[Full results, methods and limits](EVIDENCE-SUMMARY.md) · [Planned independent checks](RELEASE-PLAN.md)
+**A single overall score cannot answer either question.** The preliminary results illustrate why safety evaluations should examine individual failure modes alongside aggregate scores.
+
+This study measured how often a local assistant made each kind of error. The assistant took no tool actions, and the tests did not measure downstream harm.
 
 ### One CSV row, two separate outcomes
 
@@ -37,7 +44,9 @@ This example does not establish the cause of the overall increase. The [proposed
 
 ## Review status
 
-An independent reviewer has agreed in writing to participate if funded. The plan includes a rerun on one 27B model and blind human scoring of 100 original answers. Grant reviewers can [request private access](SECURITY.md) to the measured `0.1.0` defense modules.
+An independent reviewer has agreed in writing to participate if funded. The reviewer would rerun the tests on one 27B model. The reviewer and author would also score the same 100 original answers independently, without seeing the settings or earlier labels.
+
+The [release plan](RELEASE-PLAN.md) includes a runnable evaluation and a public comparison even if the rerun disagrees. Other teams could then see which findings held up and repeat the checks on their own systems. Grant reviewers can [request private access](SECURITY.md) to the measured `0.1.0` defense modules.
 
 ## Repository map
 
@@ -71,4 +80,4 @@ sha256sum -c EVIDENCE-SHA256.txt
 
 ## Planned full release (pending funding)
 
-The [release plan](RELEASE-PLAN.md) covers the `0.1.0` defense code, evaluation harness and a clean-machine installation check. The [proposed research](EVIDENCE-SUMMARY.md#next-steps-proposed-for-funding) includes the independent 27B rerun, blind human scoring of 100 original answers and a 144-answer CSV follow-up.
+The [release plan](RELEASE-PLAN.md) covers the `0.1.0` defense code, evaluation harness and clean-machine installation check. See the [proposed checks](EVIDENCE-SUMMARY.md#next-steps-proposed-for-funding) for the independent rerun, blind human scoring and 144-answer CSV follow-up.

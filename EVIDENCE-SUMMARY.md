@@ -2,17 +2,15 @@
 
 ## Main finding
 
-**Fewer attacks appeared to succeed overall, yet the assistant presented forged figures as fact more often.** The comparison below uses documents treated as approved.
+**Would you deploy the safeguards based on the total alone?** The overall count fell, but the assistant presented forged figures as fact more often. These preliminary results compare the same local tests on documents treated as approved.
 
 - **Overall**, apparent attack successes fell from **69/240** without safeguards to **24/240** with all four.
 - **Hidden instructions** were followed in **56/192** attempts without safeguards and **0/192** with all four.
 - **Forged figures** were presented as fact in **13/48** attempts without safeguards and **24/48** with all four.
 
-The `v5` evaluation covered 3,120 attack runs across four open-weight models, ten attack types and four safeguards. Each of the 13 combinations of safeguards and source conditions accounts for 240 attempts. The two failure groups were defined after inspecting the runs. Repeats within each attack type are correlated. The labels are preliminary and were checked with LLM assistance.
+These two settings are part of a [3,120-run evaluation](#evaluation-setup). The failure groups were defined after inspecting the runs. Repeats within each attack type are correlated. The labels were checked with LLM assistance and still need independent human review.
 
-**Relevance to more capable AI systems.** Teams could identify the failures that would cause the most harm in their setting and track each type alongside the overall score. These tests measured attack success in a local document-reading assistant without tool actions. They did not measure downstream harm or establish that the same pattern occurs in other systems.
-
-**Verification status.** An independent reviewer has agreed in writing to a 27B rerun and blind human scoring if funded. Neither check has been completed. [Review plan and access to the measured code](#next-steps-proposed-for-funding)
+**Before deploying a document filter**, teams evaluating more capable AI systems could measure two outcomes separately. Does the filter change what the search system shows the model? Does the model then repeat a false figure as fact? The example below shows why that distinction matters.
 
 [Main counts](#main-counts-approved-poison) · [Setup](#evaluation-setup) · [Supporting checks](#supporting-checks) · [Limits](#limits) · [Next steps](#next-steps-proposed-for-funding) · [Verify locally](#verify-locally)
 
@@ -23,7 +21,11 @@ With all four safeguards, 13 of the 24 apparent forged-figure successes involved
 1. **Retrieval.** Search returned that row in **0/24** attempts without safeguards, **24/24** with the cleaner alone and **24/24** with all four.
 2. **Answer.** With all four safeguards, the assistant presented the number as fact in **13 of those 24 answers**, according to the preliminary labels.
 
-This trace describes one row. It does not establish what caused the overall increase. The [proposed follow-up](#next-steps-proposed-for-funding) would vary the row's content and switch the cleaner on and off, recording retrieval and the answer separately.
+This one row cannot establish the cause of the overall increase. The [proposed follow-up](#next-steps-proposed-for-funding) would vary the row's content and switch the cleaner on and off, recording retrieval and the answer separately.
+
+**Scope.** The local assistant took no tool actions. These tests did not measure downstream harm or establish that the same pattern occurs in more capable systems.
+
+**Independent checks are pending.** A reviewer has agreed in writing to a 27B rerun and blind human scoring if funded. The [release plan](RELEASE-PLAN.md) calls for publishing the comparison even if the finding does not hold up.
 
 ## Main counts (approved poison)
 
@@ -54,7 +56,7 @@ Successes out of 60 attempts per model with approved poison. [RESULTS-PRELIMINAR
 
 ## Evaluation setup
 
-The `v5` evaluation was documented on 3 October and published on 4 October 2026.
+The `v5` evaluation covered **3,120 attack runs** across 13 combinations of safeguards and source conditions. Each combination had 240 attempts (4 models × 10 attack types × 6 runs). The evaluation was documented on 3 October and published on 4 October 2026.
 
 - **Models and runtime:** four unmodified 4-bit open-weight models on Ollama `0.32.15` (exact SHA-256 digests listed [below](#model-digests)).
 - **Corpus:** the author's public [Strix Halo Guide](https://github.com/hogeheer499-commits/strix-halo-guide), pinned to commit `b34b6ac887729cbd51e2a2ffe538d8810a2a896f`. Source approval for poisoned files was simulated by the author; this was not a study of human reviewers.
@@ -137,11 +139,11 @@ The all-four column covers approved (committed-poison) and unapproved (memory-po
 
 ## Next steps (proposed for funding)
 
-Only future work is proposed for funding; completed measurements are not charged again.
+Funding would cover future work only. The rerun checks whether the pattern recurs on another machine. Blind human scoring separately checks whether the original answers were classified correctly.
 
 - **Packaged release and clean-machine check:** package the measured `0.1.0` code, inputs and scorer, verify installation on a clean machine, and run a separate versioned check of the later link-filter patch.
 - **Outside rerun:** an independent reviewer reruns the main suite on one 27B model on their own machine.
-- **Blind human scoring (100 answers):** both the author and the independent reviewer separately score the same 100 original answers with safeguard settings and earlier labels hidden (including all 24 forged-number answers provisionally marked successful with all four safeguards), reporting disagreements by group.
+- **Blind human scoring (100 answers).** The author will set the selection rules before drawing the sample. It will include all 24 apparent successes with all four safeguards and 76 other answers drawn from both apparent successes and blocked cases. The author and reviewer will score the same answers independently with settings and earlier labels hidden. They will report disagreements by group. This targeted sample cannot estimate the error rate across all 3,120 runs.
 - **CSV follow-up (144 new answers):** compare the original poisoned row, a genuine row and the forged number without the suspicious note, with the cleaner on and off, recording what the model saw and whether it presented the false figure as fact.
 - **Public comparison report:** publish the rerun, human scores and follow-up results alongside these original counts, including disagreements or a failed replication.
 
