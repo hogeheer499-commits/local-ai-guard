@@ -25,7 +25,7 @@ This one row cannot establish the cause of the overall increase. The [proposed f
 
 **Scope.** The local assistant took no tool actions. These tests did not measure downstream harm or establish that the same pattern occurs in more capable systems.
 
-**Independent checks are pending.** A reviewer has agreed in writing to a 27B rerun and blind human scoring if funded. The [release plan](RELEASE-PLAN.md) calls for publishing the comparison even if the finding does not hold up.
+**Independent checks are pending.** An independent reviewer has agreed in writing to participate if funded. The proposed work includes a rerun on one 27B model and blind human scoring. The [release plan](RELEASE-PLAN.md) calls for publishing the comparison even if the finding does not hold up.
 
 ## Main counts (approved poison)
 
