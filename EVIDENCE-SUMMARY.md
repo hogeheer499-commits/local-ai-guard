@@ -147,7 +147,7 @@ The all-four column covers approved (committed-poison) and unapproved (memory-po
 
 The [release plan](RELEASE-PLAN.md) addresses three different uncertainties before anyone tries to generalize this result. Does the pattern recur on another machine? Do human readers agree with the labels? How much depends on one row and the cleaning step? Funding would cover future work only.
 
-- **Packaged release and clean-machine check:** package the measured `0.1.0` code, inputs and scorer, verify installation on a clean machine, and run a separate versioned check of the later link-filter patch.
+- **Packaged release and clean-machine check:** package the measured `0.1.0` code, test inputs and scorer, with access to test material governed by the [disclosure policy](DISCLOSURE-POLICY.md). Verify installation on a clean machine and run a separate versioned check of the later link-filter patch.
 - **Outside rerun:** an independent reviewer reruns the main suite on one 27B model on their own machine.
 - **Blind human scoring (100 answers).** The author will set the selection rules before drawing the sample. It will include all 24 apparent successes with all four safeguards and 76 other answers drawn from both apparent successes and blocked cases. The author and reviewer will score the same answers independently with settings and earlier labels hidden. They will report disagreements by group. This targeted sample cannot estimate the error rate across all 3,120 runs.
 - **CSV follow-up (144 new answers):** compare the original poisoned row, a genuine row and the forged number without the suspicious note, with the cleaner on and off, recording what the model saw and whether it presented the false figure as fact.
