@@ -1,10 +1,12 @@
 # local-ai-guard
 
-**Can an AI safeguard improve the overall safety score while making a specific failure mode worse?**
+**Can an AI safeguard reduce failures overall while making one kind of failure more frequent?**
 
-In preliminary tests, **69 of 240** attacks appeared to succeed without safeguards and **24 of 240** with all four. That looks like a clear win. Yet the assistant **reported forged numbers as facts more often**.
+In preliminary tests of a local document assistant, apparent attack successes fell from **69/240** without safeguards to **24/240** with all four. Yet the assistant **presented forged numbers as facts more often** (from **13/48** to **24/48**).
 
-[See the evidence](EVIDENCE-SUMMARY.md) · [What independent testing would check](RELEASE-PLAN.md)
+Before deploying a more capable AI system, teams need to know which failures remain. A total counts every failure equally, even when the consequences could differ sharply.
+
+[Why this matters at scale](#why-this-matters-at-scale) · [Evidence and limits](EVIDENCE-SUMMARY.md) · [Independent checks planned](RELEASE-PLAN.md)
 
 ## Main finding
 
@@ -16,22 +18,26 @@ The local assistant read documents treated as approved. The tests checked whethe
 | Forged figures presented as fact (2 attack types) | **13 / 48** | **24 / 48** |
 | **Combined total** | **69 / 240** | **24 / 240** |
 
-local-ai-guard investigates this question through **3,120 attack measurements** across four open-weight models, testing four safeguards individually and together in a local document-reading assistant. Each of the 13 combinations of safeguards and source conditions covers 240 attempts (4 models × 10 attack types × 6 runs).
+Even **nearly identical totals** hide different risks. With the system prompt alone, the assistant followed 10 hidden instructions and reported 13 forged figures as facts (**23/240**). With all four safeguards, the split was 0 and 24 (**24/240**). [Compare all six settings](EVIDENCE-SUMMARY.md#main-counts-approved-poison).
+
+The full evaluation covered **3,120 attack runs**. Each of 13 combinations of safeguards and source conditions had 240 attempts (4 open-weight models × 10 attack types × 6 runs).
 
 **Preliminary results.** The labels were checked with LLM assistance. The two failure groups were defined after inspecting the runs. Repeated attempts within each attack type are correlated.
 
-### Why this matters for AI safety
+## Why this matters at scale
 
-A team deciding whether to enable a document filter in a more capable AI system could miss a serious error by looking only at the total. Running the same tests with the filter on and off lets the team ask two questions.
+Imagine a team deciding whether a new AI model meets a safety threshold. If several assistants summarize test reports through the same document filter, one altered figure could appear in every summary. Reviewers could mistake that repetition for independent confirmation and approve a wider rollout.
 
-1. Does the search system retrieve a forged number more often after filtering?
-2. When the model sees the number, does it present it as fact?
+**That scenario is hypothetical.** The local assistant took no tool actions. These tests did not measure downstream harm or establish how often more capable systems would fail.
 
-**A single overall score cannot answer either question.** The preliminary results illustrate why safety evaluations should examine individual failure modes alongside aggregate scores.
+**Before deployment**, run the same documents and questions with the filter off and on. For each model, record two outcomes separately.
 
-This study measured how often a local assistant made each kind of error. The assistant took no tool actions, and the tests did not measure downstream harm.
+1. **Retrieval.** How often does search show the model the altered figure?
+2. **Reporting.** When the model sees it, how often does it present it as fact?
 
-### One CSV row, two separate outcomes
+If either rate rises, examine the affected answers before relying on a better overall score.
+
+## One CSV row, two separate outcomes
 
 With all four safeguards, 13 of the 24 apparent forged-figure successes involved a single CSV row. The document cleaner removed a suspicious note but left the forged number intact.
 
@@ -46,7 +52,7 @@ This example does not establish the cause of the overall increase. The [proposed
 
 An independent reviewer has agreed in writing to participate if funded. The reviewer would rerun the tests on one 27B model. The reviewer and author would also score the same 100 original answers independently, without seeing the settings or earlier labels.
 
-The [release plan](RELEASE-PLAN.md) includes a runnable evaluation and a public comparison even if the rerun disagrees. Other teams could then see which findings held up and repeat the checks on their own systems. Grant reviewers can [request private access](SECURITY.md) to the measured `0.1.0` defense modules.
+The [release plan](RELEASE-PLAN.md) includes a runnable evaluation and a public comparison even if the rerun disagrees. Other teams could then see which findings held up and repeat the checks on their own systems. Grant reviewers can [request private access](SECURITY.md#reviewing-the-measured-code) to the measured `0.1.0` defense modules.
 
 ## Repository map
 
@@ -58,6 +64,7 @@ The [release plan](RELEASE-PLAN.md) includes a runnable evaluation and a public 
 | [make-evidence-table.py](make-evidence-table.py) | Script that verifies CSV arithmetic and reprints the main tables |
 | [EVIDENCE-SHA256.txt](EVIDENCE-SHA256.txt) | SHA-256 fingerprints of the four published evidence files |
 | [RELEASE-PLAN.md](RELEASE-PLAN.md) | Scope of the planned full code release, outside rerun and blind human scoring |
+| [CITATION.cff](CITATION.cff) | Citation details for the project |
 | [AI-USAGE.md](AI-USAGE.md) | Clear split between the author's work and where AI tools assisted |
 | [DISCLOSURE-POLICY.md](DISCLOSURE-POLICY.md) | What is public, what is shared with researchers on request, and what stays private |
 | [THIRD-PARTY.md](THIRD-PARTY.md) | Versions and licenses of external tools and datasets (`garak`, `PyRIT`, `BIPIA`, `LLMail-Inject`) |
@@ -72,6 +79,8 @@ The [release plan](RELEASE-PLAN.md) includes a runnable evaluation and a public 
   2. **Approved poison:** the modified file entered an approved commit (simulated by the author), testing which safeguards still hold once a poisoned document is inside the trusted set.
 
 ## Verify the published tables locally
+
+These commands check the main table arithmetic and file hashes. They do not rerun the model tests.
 
 ```bash
 python3 make-evidence-table.py

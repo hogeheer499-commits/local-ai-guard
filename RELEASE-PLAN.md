@@ -1,6 +1,8 @@
 # Release plan
 
-The [preliminary results](EVIDENCE-SUMMARY.md#main-finding) show fewer apparent attack successes overall but more answers reporting forged numbers as facts. The planned release would let other teams rerun the evaluation and check both outcomes before adopting a safeguard.
+The [preliminary results](EVIDENCE-SUMMARY.md#main-finding) show fewer apparent attack successes overall but more answers reporting forged numbers as facts. Before enabling a filter across many AI assistants, a team needs to know whether it makes consequential errors more frequent.
+
+**The first step is to check whether the local finding holds up.** The proposed checks address variation between runs, possible mistakes in the preliminary labels and sensitivity to a single CSV row.
 
 The target is **six weeks from a start date agreed after funding approval**, allowing for holidays and reviewer availability. The new tests and release depend on funding.
 
@@ -13,6 +15,12 @@ The target is **six weeks from a start date agreed after funding approval**, all
 | Did the cleaner change what search retrieved, what the assistant reported, or both? | A targeted experiment with 144 new answers records the two outcomes separately with the cleaner on and off. |
 
 **The comparison will be public even if the finding does not hold up.** Readers will be able to see where a rerun differed from the original measurements and where human judgments differed from the preliminary labels.
+
+## How teams could use the results
+
+Teams could identify the errors that matter most for a deployment decision in advance. They could then compare those errors on their own models and documents with the filter off and on, checking separately what reached the model and what it reported as fact.
+
+If the increase disappears under human review or depends on one row, that narrows the claim other teams should test. Even a successful 27B rerun would leave the effect on more capable systems and the severity of any resulting harm open.
 
 ## Evaluation scope (`v5`, completed)
 
@@ -30,7 +38,7 @@ The target is **six weeks from a start date agreed after funding approval**, all
 
 ## Excluded from public release
 
-Attack texts (available to researchers on request after related fixes), canary strings, keys and raw model answers. See [DISCLOSURE-POLICY.md](DISCLOSURE-POLICY.md).
+The public package will exclude attack texts, canary strings, keys and raw model answers. Repeating the exact attack cases requires separate access to the test material. Researchers can request attack texts after related fixes are released under the [disclosure policy](DISCLOSURE-POLICY.md).
 
 ## Change log
 
