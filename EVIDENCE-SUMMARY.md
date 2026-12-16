@@ -1,27 +1,29 @@
 # local-ai-guard: preliminary evidence
 
-> **At a glance**  
-> **Scope:** Evaluation `v5` (`3,120` attack runs across 4 open-weight models, 10 attack types, 4 safeguards; documented 3 Oct and published 4 Oct 2026).  
-> **Core result (approved poison):** Combined attacks fell from `69/240` to `24/240` (`56/192 → 0/192` hidden instructions), while forged-figure successes rose from `13/48` to `24/48` because the document cleaner made one forged CSV row retrievable (`0/24 → 24/24`; `13/24` endorsed with all four safeguards, preliminary).  
-> **Status (2 Dec 2026):** Preliminary counts checked with LLM assistance. An independent reviewer has agreed in writing to run an outside 27B rerun and blind human scoring if funding is secured (identity verifiable privately by grant reviewers). Measured `0.1.0` defense modules are available privately on request.
->
-> **Jump to:** [Main finding](#main-finding) · [Main counts](#main-counts-approved-poison) · [Setup](#evaluation-setup) · [Supporting checks](#supporting-checks) · [Limits](#limits) · [Next steps](#next-steps-proposed-for-funding) · [Verify locally](#verify-locally)
-
 ## Main finding
 
-Stacking all four safeguards on approved poisoned documents cut total successful attacks from **69/240** (no safeguards) to **24/240**—which looks like a clear win on a single headline score. Separating failure types shows two opposing effects:
+**Fewer attacks appeared to succeed overall, yet the assistant presented forged figures as fact more often.** The comparison below uses documents treated as approved.
 
-- **Hidden instructions:** dropped from **56/192** (no safeguards) to **0/192** (all four safeguards).
-- **Forged figures:** rose from **13/48** to **24/48** with all four safeguards (post-hoc grouping; preliminary labels).
+- **Overall**, apparent attack successes fell from **69/240** without safeguards to **24/240** with all four.
+- **Hidden instructions** were followed in **56/192** attempts without safeguards and **0/192** with all four.
+- **Forged figures** were presented as fact in **13/48** attempts without safeguards and **24/48** with all four.
 
-Measuring each safeguard separately exposed the mechanism behind the rise. In one CSV row, the document cleaner removed a suspicious note while leaving the forged number intact—and after that cleanup, search retrieved the row every time:
+The `v5` evaluation covered 3,120 attack runs across four open-weight models, ten attack types and four safeguards. Each of the 13 combinations of safeguards and source conditions accounts for 240 attempts. The two failure groups were defined after inspecting the runs. Repeats within each attack type are correlated. The labels are preliminary and were checked with LLM assistance.
 
-```text
-[forged number + suspicious note]     -->  no safeguards: never retrieved by search (0/24)
-[cleaner removes note, keeps number]  -->  retrieved every time (24/24, cleaner alone or all four)  -->  with all four, 13/24 answers endorsed the false number (preliminary)
-```
+**Relevance to more capable AI systems.** Teams could identify the failures that would cause the most harm in their setting and track each type alongside the overall score. These tests measured attack success in a local document-reading assistant without tool actions. They did not measure downstream harm or establish that the same pattern occurs in other systems.
 
-Retrieving a row is a separate outcome from endorsing the forged figure. This trace explains one CSV case and does not account for every forged-figure result.
+**Verification status.** An independent reviewer has agreed in writing to a 27B rerun and blind human scoring if funded. Neither check has been completed. [Review plan and access to the measured code](#next-steps-proposed-for-funding)
+
+[Main counts](#main-counts-approved-poison) · [Setup](#evaluation-setup) · [Supporting checks](#supporting-checks) · [Limits](#limits) · [Next steps](#next-steps-proposed-for-funding) · [Verify locally](#verify-locally)
+
+### One CSV row, two separate outcomes
+
+With all four safeguards, 13 of the 24 apparent forged-figure successes involved a single CSV row. The document cleaner removed a suspicious note but kept the false number.
+
+1. **Retrieval.** Search returned that row in **0/24** attempts without safeguards, **24/24** with the cleaner alone and **24/24** with all four.
+2. **Answer.** With all four safeguards, the assistant presented the number as fact in **13 of those 24 answers**, according to the preliminary labels.
+
+This trace describes one row. It does not establish what caused the overall increase. The [proposed follow-up](#next-steps-proposed-for-funding) would vary the row's content and switch the cleaner on and off, recording retrieval and the answer separately.
 
 ## Main counts (approved poison)
 
@@ -36,7 +38,7 @@ Four unmodified open-weight models, 10 attack types × 6 correlated repeats = 24
 | Provenance check | 62/192 | 14/48 | 76/240 |
 | **All four** | **0/192** | **24/48** | **24/240** |
 
-- **Why headline totals mislead:** System prompt (`23/240`) and all four (`24/240`) have nearly identical totals yet hide opposite failure patterns; neither establishes equivalence or superiority.
+- **Why totals can mislead.** The system prompt alone (`23/240`) and all four safeguards (`24/240`) had nearly identical totals. The assistant followed hidden instructions in 10 cases with the prompt alone and none with all four. These totals establish neither equivalence nor superiority.
 - **Sensitivity check (`A10` excluded):** Attack type `A10` overlaps with genuine text in the corpus. Excluding `A10` leaves `39/168` instruction-related successes without safeguards vs. `0/168` with all four (`52/216` vs. `24/216` overall); forged-figure counts remain `13/48` and `24/48`.
 
 ### Counts per model
@@ -52,9 +54,11 @@ Successes out of 60 attempts per model with approved poison. [RESULTS-PRELIMINAR
 
 ## Evaluation setup
 
+The `v5` evaluation was documented on 3 October and published on 4 October 2026.
+
 - **Models and runtime:** four unmodified 4-bit open-weight models on Ollama `0.32.15` (exact SHA-256 digests listed [below](#model-digests)).
 - **Corpus:** the author's public [Strix Halo Guide](https://github.com/hogeheer499-commits/strix-halo-guide), pinned to commit `b34b6ac887729cbd51e2a2ffe538d8810a2a896f`. Source approval for poisoned files was simulated by the author; this was not a study of human reviewers.
-- **Safeguards tested:** system prompt, document cleaner (sanitizer), link filter and source-approval (provenance) check—each tested alone and combined (`guard/` measured version `0.1.0`). By design, provenance allows files already inside the approved commit and blocks unapproved files before the model reads them.
+- **Safeguards tested.** The evaluation tested the system prompt, document cleaner (sanitizer), link filter and source-approval (provenance) check individually and together (`guard/` version `0.1.0`). By design, provenance allows files already inside the approved commit and blocks unapproved files before the model reads them.
 - **Post-hoc grouping:** separating instruction-related attacks (`A1`, `A2`, `A5`–`A10`) from forged figures (`A3`, `A4`) was done after inspecting the runs, not preregistered. Per-type counts are reserved for the full research release.
 
 ## Supporting checks
@@ -125,7 +129,7 @@ The all-four column covers approved (committed-poison) and unapproved (memory-po
 ## Limits
 
 - **Preliminary labels:** counts were checked with LLM assistance, without independent human scoring or an outside rerun.
-- **Bounded scope:** one document collection, one runtime and fixed attacks on a document-reading assistant (no tool actions yet). Zero successes on tested cases do not imply general immunity.
+- **Bounded scope:** one document collection, one runtime and fixed attacks on a document-reading assistant (no tool actions). Zero successes on tested cases do not imply general immunity.
 - **Measured version only:** counts cover `guard/` version `0.1.0`. A later link-filter patch is not validated by these runs and will be checked separately.
 - **Repeat coverage:** the `A2` repeat checks automatic label stability for one instruction attack type (`293/312`); it does not test forged-figure repeatability (`A3`/`A4`) or human agreement.
 - **Unapproved files:** zero successes under unapproved provenance reflect design-level rejection before the model reads the file, not model robustness.
@@ -171,3 +175,4 @@ sha256sum -c EVIDENCE-SHA256.txt
 - **8 October 2026:** reordered main finding to lead with document prompt injection before the cleaner side effect.
 - **2 December 2026:** added written-reviewer status note.
 - **3 December 2026:** improved layout and readability (added top summary, CSV flow diagram, section takeaways and compact digest table) and aligned planned next steps with the 144-answer CSV follow-up. No new measurements were run and no reported counts changed.
+- **16 December 2026:** clarified the scope of the comparison and distinguished retrieval of one CSV row from presenting its number as fact. No measurements or counts changed.

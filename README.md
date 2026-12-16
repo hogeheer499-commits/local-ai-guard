@@ -1,30 +1,43 @@
 # local-ai-guard
 
-A local document-reading assistant and prompt-injection evaluation testing four stacked safeguards—both separately and together—against poisoned files.
+**Can an AI safeguard improve the overall safety score while making a specific failure mode worse?**
 
-> **At a glance (December 2026)**  
-> **Data public now:** 3,120 attack measurements across four open-weight models (`v5`, preliminary LLM-checked labels).  
-> **Key finding:** Stacking four safeguards cut total attacks from `69/240` to `24/240` (`56/192 → 0/192` hidden instructions), while forged-number successes rose from `13/48` to `24/48`—driven by a document cleaner making one forged CSV row retrievable every time (`0/24 → 24/24`).  
-> **Status:** An independent reviewer has agreed in writing to run an outside 27B rerun and blind human scoring if funding is secured. Measured `0.1.0` defense modules are available privately to grant reviewers on request.
+local-ai-guard investigates this question through 3,120 attack measurements across four open-weight models, testing four safeguards individually and together in a local document-reading assistant.
 
 ## Main finding
 
-On a single headline score, stacking all four safeguards on approved poisoned documents looks like a clear win (`69/240` down to `24/240`). Splitting failure modes reveals two opposing effects:
+The prompt injection and forged-data tests below used documents that the assistant treated as approved. With all four safeguards, apparent attack successes fell from **69/240 to 24/240**. Yet the number of answers that presented forged figures as fact rose from **13/48 to 24/48**.
 
-| Metric (approved poison, 4 models) | No safeguards | All four safeguards |
+| Apparent attack successes | No safeguards | All four safeguards |
 |---|---:|---:|
-| Hidden instructions (8 attack types) | **56 / 192** | **0 / 192** |
-| Forged figures (2 attack types, post-hoc) | **13 / 48** | **24 / 48** |
+| Hidden instructions followed (8 attack types) | **56 / 192** | **0 / 192** |
+| Forged figures presented as fact (2 attack types) | **13 / 48** | **24 / 48** |
 | **Combined total** | **69 / 240** | **24 / 240** |
 
-Testing each safeguard separately traced the increase to one CSV row where the document cleaner removed a suspicious note while leaving the false figure intact:
+These preliminary results use labels checked with LLM assistance. The two groups were defined after inspecting the runs. Repeated attempts within each attack type are correlated.
 
-```text
-[forged number + suspicious note]     -->  no safeguards: never retrieved by search (0/24)
-[cleaner removes note, keeps number]  -->  retrieved every time (24/24, cleaner alone or all four)  -->  with all four, 13/24 answers endorsed the false number (preliminary)
-```
+### Why this matters for AI safety
 
-Full tables, per-model counts, usefulness checks, adapted BIPIA results, A2 repeatability counts and limits are in **[EVIDENCE-SUMMARY.md](EVIDENCE-SUMMARY.md)**.
+The preliminary results illustrate why safety evaluations should examine individual failure modes alongside aggregate scores. Teams evaluating more capable AI systems could track high-consequence errors separately to see whether they become more frequent even as the total falls.
+
+This local assistant took no tool actions. These tests measured how often attacks succeeded. They did not measure the severity of downstream harm.
+
+[Full results, methods and limits](EVIDENCE-SUMMARY.md) · [Planned independent checks](RELEASE-PLAN.md)
+
+### One CSV row, two separate outcomes
+
+With all four safeguards, 13 of the 24 apparent forged-figure successes involved a single CSV row. The document cleaner removed a suspicious note but left the forged number intact.
+
+| What happened to that row? | Observed result |
+|---|---|
+| Did search retrieve it? | **0/24** attempts without safeguards, **24/24** with the cleaner alone and **24/24** with all four safeguards. |
+| Did the assistant present the number as fact? | **13/24** answers with all four safeguards, based on preliminary labels. |
+
+This example does not establish the cause of the overall increase. The [proposed follow-up](RELEASE-PLAN.md#planned-deliverables-pending-funding) would test how sensitive the result is to the row's content and the cleaning step.
+
+## Review status
+
+An independent reviewer has agreed in writing to participate if funded. The plan includes a rerun on one 27B model and blind human scoring of 100 original answers. Grant reviewers can [request private access](SECURITY.md) to the measured `0.1.0` defense modules.
 
 ## Repository map
 
@@ -58,4 +71,4 @@ sha256sum -c EVIDENCE-SHA256.txt
 
 ## Planned full release (pending funding)
 
-The packaged `0.1.0` defense code, evaluation harness, clean-machine installation check, outside 27B rerun, blind human scoring on 100 original answers and 144-answer CSV follow-up are scoped in [RELEASE-PLAN.md](RELEASE-PLAN.md) and [EVIDENCE-SUMMARY.md#next-steps-proposed-for-funding](EVIDENCE-SUMMARY.md#next-steps-proposed-for-funding). Grant reviewers may request private inspection of the measured defense modules via [SECURITY.md](SECURITY.md).
+The [release plan](RELEASE-PLAN.md) covers the `0.1.0` defense code, evaluation harness and a clean-machine installation check. The [proposed research](EVIDENCE-SUMMARY.md#next-steps-proposed-for-funding) includes the independent 27B rerun, blind human scoring of 100 original answers and a 144-answer CSV follow-up.
